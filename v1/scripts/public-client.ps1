@@ -32,10 +32,15 @@ try{
     Copy-Item artifacts/android,artifacts/windows,artifacts/steam $dest -Recurse
     Copy-Item ../SOURCE_COMMIT $dest
     $Origin | Set-Content "$dest/ORIGIN.txt"
-    Get-ChildItem $dest -File -Recurse | ForEach-Object {
+    $items=Get-ChildItem $dest -File -Recurse
+    $items | ForEach-Object {
       [pscustomobject]@{Path=[IO.Path]::GetRelativePath($dest,$_.FullName);Bytes=$_.Length;SHA256=(Get-FileHash $_).Hash}
     } | Export-Csv "$dest/manifest.csv" -NoTypeInformation
     [IO.Compression.ZipFile]::CreateFromDirectory($dest,"$dest.zip")
+    [IO.Compression.ZipFile]::ExtractToDirectory("$dest.zip","$stage/check")
+    foreach($entry in Import-Csv "$stage/check/manifest.csv"){
+      if((Get-FileHash -LiteralPath "$stage/check/$($entry.Path)").Hash -ne $entry.SHA256){throw '解压校验失败'}
+    }
     if($Rehearsal){Write-Output 'PASS 离线构建演练。仅在缓存中检查安装包、Steam 内容与正式地址绑定，不用于分发。';return}
     Write-Output "本地候选包 $dest.zip。APK 为独立测试签名。未发布、未上传。"
   }finally{Pop-Location}

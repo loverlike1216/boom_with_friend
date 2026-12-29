@@ -4,7 +4,7 @@ SteamPipe 的 content 只含完整 Windows 运行目录。启动程序选择 Boo
 
 本地先运行 make-vdf.ps1 并传入 Steamworks 后台实际的 AppID 和 DepotID。默认生成 Preview 预演，未配置 SetLive。显式添加 -PrepareUpload 仅生成上传用 VDF。脚本不登录、不调用 SteamCMD、不上传。部署方另行按 Steamworks 权限执行构建和审核。上传前需完成 Steamworks 合作伙伴手续，配置启动选项、支持平台、语言、外部账号说明、隐私说明、内容调查（包括如实披露生成式 AI 辅助情况）与商店资产。不要将测试邮箱或密码写入商店素材。
 
-本版本需要常在线的权威服务，全服 ID 唯一性依赖同一数据库。正式交付前配置自己的 HTTPS、WSS 及 SMTP。设置构建变量 VITE_PUBLIC_ORIGIN 为正确的 HTTPS 源，重新构建并验证，或让用户手动指定可信服务。向审核人员提供可用的独立测试途径。Steam 下载后由库内启动并连续实玩至少五分钟，确认审核分支与包内的 Depot 配置。未验证这些条件前不宣称已通过商店审核。
+本版本需要常在线的权威服务，全服 ID 唯一性依赖同一数据库。正式交付前配置自己的 HTTPS、WSS 及 SMTP。在干净工作树中运行 scripts/public-client.ps1 -Origin 并提供实际的 HTTPS 源，先检查服务再生成自动连接包。必须使用新的 content，玩家不需要填地址。向审核人员提供可用的独立测试途径。Steam 下载后由库内启动并连续实玩至少五分钟，确认审核分支与包内的 Depot 配置。未验证这些条件前不宣称已通过商店审核。
 
 ## 商店描述草案
 
