@@ -30,7 +30,9 @@ foreach($f in $src){
  if($rel -match '(^|/)(md|node_modules|data|artifacts|\.cache|\.tools|\.git)/|\.(jks|local|env|sqlite|apk|exe|pfx|zip|log)$'){throw "源码归档内容异常 $rel"}
 }
 $head=(Get-Content "$work/full/SOURCE_COMMIT" -First 1)
-if($head -ne (git rev-parse HEAD) -or $src.Count -ne (git ls-files).Count){throw '归档与当前提交不符'}
+$expected=git -C .. -c core.quotepath=false ls-tree --full-tree -r --name-only HEAD
+$actualPaths=$src | ForEach-Object { [IO.Path]::GetRelativePath("$work/source",$_.FullName).Replace('\','/') }
+if($head -ne (git rev-parse HEAD) -or (Compare-Object $expected $actualPaths -CaseSensitive)){throw '归档与当前提交不符'}
 foreach($target in @('web/index.html','server/server.cjs','android/BoomWithFriend-v1-android-test.apk','windows/BoomWithFriend-v1-x64-setup.exe')){
  if((Get-FileHash "$work/full/$target").Hash -ne (Get-FileHash "artifacts/$target").Hash){throw "候选版本不符 $target"}
 }
