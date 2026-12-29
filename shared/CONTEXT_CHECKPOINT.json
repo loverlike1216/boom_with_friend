@@ -1,15 +1,15 @@
 {
-  "checkpoint_id": "CP-20261230-001",
+  "checkpoint_id": "CP-20261230-002",
   "project_id": "boom_with_friend",
   "repository": "https://github.com/loverlike1216/boom_with_friend.git",
   "branch": "dev/v1",
   "base_commit": "89b5b84bdb612637c1b413882d4647199d106d16",
-  "head_commit": "691a6f8aa0c3baadd037b8babd5be73bf6be6c71",
-  "product_commit": "592b001db06eabd25ff28c601ddeda854606bdad",
+  "head_commit": "8da3e2353d9f7ab28c88467e98c6b0ae71bd7b63",
+  "product_commit": "04bee4ee1fb3318d658c7a461a015cba2875d372",
   "active_version": "v1",
   "version_status": "ACTIVE",
-  "current_stage": "本地候选交付",
-  "checkpoint_reason": "验收归档前对账",
+  "current_stage": "公网接入本地验证",
+  "checkpoint_reason": "自动连接与公网部署准备",
   "architecture_ref": "guide.md",
   "completed": [
     "Windows NSIS",
@@ -17,18 +17,25 @@
     "独立 Web 和服务",
     "SteamPipe 内容及模板",
     "锁文件重建",
-    "八人长测与安装后对局"
+    "八人长测与安装后对局",
+    "公网安装包自动绑定地址",
+    "内置浏览器来源和移动网页经 TLS 中继联机",
+    "独立安装包构建演练",
+    "Steam 对局预告片"
   ],
   "next_actions": [
-    "核对交付压缩包及 Git 状态",
-    "按授权补充外部设备和服务证据"
+    "取得授权的公网入口和已验证发件渠道",
+    "在正式服务复验发信与跨网对局",
+    "生成绑定真实地址的 Windows、Android 和 Steam 内容",
+    "获得 Steamworks 配置后按授权继续"
   ],
   "active_decisions": [
     "2～8 人连续地图",
     "四档仅区分时间",
     "整队匹配",
     "个人标记不传输",
-    "邮箱注册及单库唯一 ID"
+    "邮箱注册及单库唯一 ID",
+    "玩家不填服务地址，管理员托管单一正式服务"
   ],
   "blockers": [
     "独立物理设备与干净系统",
@@ -36,9 +43,10 @@
   ],
   "critical_issues": [],
   "latest_validation": [
-    "1050 局及固定三人七步",
-    "安装版与浏览器 3+5",
-    "1800.436 秒，148 局，10597 次开格，132 次主动重连，854 次全员状态比对，未见意外断线或状态差异"
+    "7 组单元断言含 1050 局",
+    "HTTPS / WSS / 本地 TLS SMTP 与双人 UI",
+    "重建后检查安装包地址及归档",
+    "Docker Compose config 和 Caddy validate"
   ],
   "known_limitations": [
     "issue.md"
@@ -60,9 +68,12 @@
   "evidence_refs": [
     "quality-gate.md",
     "v1/artifacts/reports/SHA256.csv",
-    "v1/artifacts/reports/levels-long.log"
+    "v1/artifacts/reports/levels-long.log",
+    "v1/docs/public-validation.md",
+    "v1/artifacts/public/tls-3.log",
+    "v1/artifacts/public/rehearsal-2.log"
   ],
   "resume_from": "checkpoint.md",
-  "created_at": "2026-12-30T02:41:50.6025436+08:00",
+  "created_at": "2026-12-30T07:44:19.2274970+08:00",
   "status": "VALID"
 }

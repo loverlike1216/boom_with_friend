@@ -37,3 +37,7 @@
 Windows x64 NSIS 未签名，依赖 WebView2 Runtime 与 .NET Framework 4.8。Android 包名 io.boomwithfriend.game，最低 API 26，目标 35，纯 DEX，无 JNI 限制，v2、v3 测试签名核验通过。大小、绝对路径、代码来源及摘要见 SHA256.csv 和 verify-final.log。Steam 本地检查 x64 PE、十个客户端文件、摘要和 Preview 模板，不携带账号库和后端。检查正式源码未发现测试控制入口、跳过用例或硬编码开发机 IP。美术及依赖依据见 [来源](v1/docs/references.md)。
 
 本次属于 ALTERNATIVE_VALIDATION。干净操作系统、物理设备互联、跨公网及外部 Steam、SMTP 仍为 NOT_VERIFIED / BLOCKED_BY_ENVIRONMENT。完整清单和后续验证见 [issue.md](issue.md)。
+
+## 公网阶段增量
+
+[公网接入测试和构建记录](v1/docs/public-validation.md) 单列。上文统计和签名属于初次交付，跨网与实际邮箱送达尚无证据。
