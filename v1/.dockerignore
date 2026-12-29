@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+.cache
+.tools
+artifacts
+tests
+docs
+data
+**/*.sqlite*
+**/.env*
+**/*.local
+**/*.jks
+**/*.log
