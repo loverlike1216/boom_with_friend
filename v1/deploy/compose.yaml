@@ -1,0 +1,55 @@
+name: boom-v1
+services:
+  game:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      PUBLIC_ORIGIN: https://${GAME_HOST:?provide GAME_HOST}
+      REQUIRE_PUBLIC: "1"
+      TRUST_PROXY: "1"
+      DB_FILE: /game/data/players.sqlite
+      SMTP_HOST: ${SMTP_HOST:?provide SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_FROM: ${SMTP_FROM:?provide SMTP_FROM}
+      SMTP_USER_FILE: /run/secrets/smtp_user
+      SMTP_PASS_FILE: /run/secrets/smtp_pass
+    volumes:
+      - players:/game/data
+    secrets:
+      - smtp_user
+      - smtp_pass
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3210/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      game:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      GAME_HOST: ${GAME_HOST:?provide GAME_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+volumes:
+  players:
+  certificates:
+  config:
+secrets:
+  smtp_user:
+    file: ./private/smtp_user
+  smtp_pass:
+    file: ./private/smtp_pass

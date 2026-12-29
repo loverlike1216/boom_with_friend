@@ -3,8 +3,8 @@ import { readFile } from 'node:fs'
 import { join, extname } from 'node:path'
 import { Server } from 'socket.io'
 import { lobby } from './lobby.ts'
-if (process.env.PUBLIC_ORIGIN && !/^https:\/\/[^/]+$/.test(process.env.PUBLIC_ORIGIN))
-  throw Error('PUBLIC_ORIGIN 须使用 HTTPS 且不带路径')
+import { origin as official, publicMode, mailConfigured } from './public.ts'
+import { version } from '../../packages/protocol/index.ts'
 const dir = process.env.WEB_DIR || 'apps/client/dist'
 const mime: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
@@ -21,6 +21,21 @@ const http = createServer((req, res) => {
     'Content-Security-Policy',
     "default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
   )
+  if (path === '/ready') {
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('Content-Type', 'application/json')
+    if (publicMode && !mailConfigured) res.statusCode = 503
+    res.end(
+      JSON.stringify({
+        game: 'boom-v1',
+        version,
+        origin: official,
+        verification: publicMode,
+        mailConfigured: publicMode && mailConfigured,
+      }),
+    )
+    return
+  }
   if (path === '/health') {
     res.setHeader('Access-Control-Allow-Origin', 'http://boom.localhost')
     res.setHeader('Cache-Control', 'no-store')
@@ -53,9 +68,7 @@ const io = new Server(http, {
       null,
       !origin ||
         origin === 'http://boom.localhost' ||
-        origin === process.env.PUBLIC_ORIGIN ||
-        origin === 'http://' + req.headers.host ||
-        origin === 'https://' + req.headers.host,
+        (publicMode ? origin === official : origin === 'http://' + req.headers.host),
     )
   },
 })

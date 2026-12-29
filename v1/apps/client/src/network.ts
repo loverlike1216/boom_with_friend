@@ -3,11 +3,31 @@ import { useSyncExternalStore } from 'react'
 import { version, type State, type Cmd, type Reply } from '../../../packages/protocol'
 type Command<T = Cmd> = T extends Cmd ? Omit<T, 'actionId'> : never
 export const native = location.hostname === 'boom.localhost'
-export const endpoint =
-  localStorage.getItem('endpoint') || (native ? import.meta.env.VITE_PUBLIC_ORIGIN || '' : location.origin)
+// A release must never send credentials to a remembered development server.
+const builtOrigin = import.meta.env.VITE_PUBLIC_ORIGIN as string | undefined
+export const managed = native ? !!builtOrigin : location.protocol === 'https:'
+function resolveEndpoint() {
+  if (!native) return location.origin
+  if (!builtOrigin) return localStorage.getItem('endpoint') || ''
+  const origin = validate(builtOrigin)
+  if (!origin.startsWith('https://')) throw Error('正式版需要 HTTPS')
+  return origin
+}
+export const endpoint = resolveEndpoint()
+export function roomCode(raw: string) {
+  const value = raw.trim()
+  if (/^\d{0,6}$/.test(value)) return value
+  try {
+    const u = new URL(value)
+    if (u.origin === endpoint && !u.username && !u.password && u.pathname === '/')
+      return u.searchParams.get('room')?.match(/^\d{6}$/)?.[0] ?? ''
+  } catch {}
+  return ''
+}
 export function validate(raw: string) {
   const u = new URL(raw.trim())
-  if (u.username || u.password || u.pathname !== '/' || u.search || u.hash) throw Error('只填写协议、主机和端口')
+  if (u.username || u.password || u.pathname !== '/' || u.search || u.hash)
+    throw Error('只填写协议、主机和端口')
   if (
     u.protocol === 'https:' ||
     (u.protocol === 'http:' &&
@@ -25,6 +45,7 @@ let conn: Socket | undefined,
 const subscribers = new Set<() => void>()
 let model = {
   user: undefined as undefined | { name: string; avatar: number },
+  codeUntil: 0,
   pending: false,
   status: '待连接',
   online: false,
@@ -51,14 +72,14 @@ export function notice(toast: string) {
 }
 export async function send(cmd: Command) {
   if (!conn?.connected) {
-    notice('尚未连接，请检查服务地址')
+    notice(managed ? '正在恢复连接，请稍后重试' : '尚未连接，请检查服务地址')
     return false
   }
   const data = {
     ...cmd,
-    actionId: Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16).padStart(8, '0')).join(
-      '',
-    ),
+    actionId: Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) =>
+      n.toString(16).padStart(8, '0'),
+    ).join(''),
   }
   const s = conn
   for (let i = 0; i < 2 && s.connected; i++) {
@@ -96,13 +117,26 @@ export function connect(input?: Record<string, unknown>) {
   conn?.close()
   update({ pending: true, status: '连接中…', online: false })
   const auth: Record<string, unknown> = { version, ...(input ?? { token: localStorage.getItem(sessionKey) }) }
-  const s = (conn = io(endpoint, { auth, transports: ['websocket'], timeout: 5500, reconnectionDelayMax: 4000 }))
+  const s = (conn = io(endpoint, {
+    auth,
+    transports: ['websocket'],
+    timeout: 8500,
+    reconnectionDelayMax: 4000,
+  }))
+  let signedIn = false
+  const timeout = window.setTimeout(() => {
+    if (conn !== s || signedIn || !input) return
+    s.disconnect()
+    update({ pending: false, status: '请求超时，请重试' })
+  }, 25000)
   s.on('connect', () => {
     rev = -1
     update({ online: true, status: '已连接' })
     void send({ type: 'sync' })
   })
   s.on('welcome', (w) => {
+    signedIn = true
+    clearTimeout(timeout)
     delete auth.password
     delete auth.email
     delete auth.code
@@ -127,14 +161,25 @@ export function connect(input?: Record<string, unknown>) {
     notice('此身份已在其他窗口连接')
   })
   s.on('connect_error', (e) => {
+    clearTimeout(timeout)
+    if ((e as Error & { data?: { mailSent?: boolean } }).data?.mailSent === true) {
+      s.disconnect()
+      update({ pending: false, status: '请查收验证码，5 分钟内有效', codeUntil: Date.now() + 60000 })
+      notice('验证码已发送，请查收邮箱')
+      return
+    }
     if (e.message === 'SESSION_EXPIRED') {
       localStorage.removeItem(sessionKey)
       update({ pending: false, state: undefined, user: undefined })
       notice('会话已过期或服务已重启，原对局无法恢复')
       connect()
     } else {
-      const msg = e.message === 'websocket error' ? '连接失败，检查地址、网络与证书' : e.message
-      if (input) {
+      const msg = ['websocket error', 'timeout'].includes(e.message)
+        ? managed
+          ? '暂时无法连接，请检查网络后重试'
+          : '连接失败，检查地址、网络与证书'
+        : e.message
+      if (input && !signedIn) {
         s.disconnect()
         notice(msg)
       }

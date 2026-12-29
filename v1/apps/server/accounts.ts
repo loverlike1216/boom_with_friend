@@ -6,7 +6,7 @@ import validator from 'validator'
 import nodemailer from 'nodemailer'
 import { validName, validAvatar } from '../../packages/protocol/index.ts'
 
-export const publicMode = !!process.env.PUBLIC_ORIGIN
+import { publicMode, mail, mailConfigured } from './public.ts'
 const path = process.env.DB_FILE || 'data/players.sqlite'
 mkdirSync(dirname(path), { recursive: true })
 const db = new DatabaseSync(path)
@@ -22,7 +22,8 @@ type Account = {
   hash: Uint8Array
   verified: number
 }
-export const setAvatar = (id: string, a: number) => db.prepare('UPDATE players SET avatar=? WHERE id=?').run(a, id)
+export const setAvatar = (id: string, a: number) =>
+  db.prepare('UPDATE players SET avatar=? WHERE id=?').run(a, id)
 const codes = new Map<string, { value: string; until: number; tries: number }>()
 let running = 0
 function derive(password: string, salt: Uint8Array) {
@@ -33,30 +34,35 @@ function derive(password: string, salt: Uint8Array) {
   )
 }
 export function localIP(ip: string) {
-  return ip === '::1' || /^(?:127\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.168\.)/.test(ip.replace(/^::ffff:/, ''))
+  return (
+    ip === '::1' || /^(?:127\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.168\.)/.test(ip.replace(/^::ffff:/, ''))
+  )
 }
 export async function authenticate(input: Record<string, unknown>) {
   const { mode, name, password, avatar, code } = input
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : ''
   if (!validator.isEmail(email, { allow_utf8_local_part: true })) return '请输入有效的邮箱地址'
   if (mode === 'code' && publicMode) {
-    if (!process.env.SMTP_HOST || !process.env.SMTP_FROM) return '服务尚未配置验证邮件'
+    if (!mailConfigured) return '服务尚未配置验证邮件'
     const now = Date.now()
     for (const [id, c] of codes) if (c.until <= now) codes.delete(id)
     if ((codes.get(email)?.until ?? 0) > now + 240000) return '请在一分钟后重试'
     if (codes.size >= 500) return '验证服务繁忙'
     const transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT || 465),
-      secure: process.env.SMTP_PORT !== '587',
+      host: mail.host,
+      port: mail.port,
+      secure: mail.port !== 587,
+      connectionTimeout: 6000,
+      greetingTimeout: 6000,
+      socketTimeout: 10000,
       requireTLS: true,
-      auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
+      auth: { user: mail.user!, pass: mail.pass! },
     })
     const value = String(randomInt(100000, 1000000))
     codes.set(email, { value, until: now + 300000, tries: 0 })
     try {
       await transport.sendMail({
-        from: process.env.SMTP_FROM,
+        from: mail.from,
         to: email,
         subject: '爆弹小队 · 注册验证',
         text: '你的验证码为 ' + value + '，五分钟内有效。请勿转发。',

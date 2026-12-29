@@ -3,14 +3,20 @@ import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import fs from 'node:fs'
 const browser = await chromium.launch({ channel: 'chrome' })
+const filming = process.env.TRAILER === '1'
+const movie = filming ? await import('./trailer.mjs') : undefined
 const mixed = process.env.MIXED === '1'
-const folder = mixed ? 'artifacts/reports/six/' : 'artifacts/steam/screens/'
+const folder = filming
+  ? 'artifacts/public/footage/'
+  : mixed
+    ? 'artifacts/reports/six/'
+    : 'artifacts/steam/screens/'
 fs.mkdirSync(folder, { recursive: true })
 const pages = [],
   states = []
 const btn = (p, t) => p.getByRole('button', { name: t, exact: true })
 const names = ['晴天团子', '橘子糖', '小熊汽水', '青柠', '星野', '海盐饼干']
-const suffix = String(Date.now()).slice(-2)
+const suffix = filming ? '' : String(Date.now()).slice(-2)
 async function shot(p, name) {
   await delay(460)
   await p.screenshot({ path: folder + name + '.png' })
@@ -56,12 +62,18 @@ try {
   }
   await btn(pages[0], '开始对局').click()
   await delay(3450)
+  if (movie) await movie.start(pages[0])
   let vision = false,
     screens = 0
   for (let j = 0; j < 150; j++) {
     const r = states[0].room,
       g = r.game
     if (g.phase === 'end') {
+      if (movie) {
+        await movie.switchView(pages[0])
+        await delay(2800)
+        await movie.finish()
+      }
       await shot(pages[0], '06-results')
       for (const state of states) assert.deepEqual(state.room.players, r.players)
       assert.deepEqual(r.players.map((x) => x.rank).sort(), [1, 2, 3, 4, 5, 6])
@@ -73,6 +85,8 @@ try {
       )
       break
     }
+    if (movie && [8, 16, 24].includes(g.turnId))
+      await movie.switchView(pages[g.turnId === 8 ? 1 : g.turnId === 16 ? 2 : 0])
     const k = states.findIndex((s) => s.id === r.players[g.current].id)
     const p = pages[k]
     const options = g.cells.flatMap((n, i) => (n === -1 ? [i] : []))
@@ -92,6 +106,10 @@ try {
       const out = states.findIndex((s) => r.players.some((v) => v.id === s.id && !v.lives))
       if (out >= 0) {
         await btn(pages[out], '透视').click()
+        if (movie) {
+          await movie.switchView(pages[out])
+          await delay(1250)
+        }
         await shot(pages[out], '07-spectator')
         await btn(pages[out], '普通观战').click()
         vision = true
@@ -101,11 +119,12 @@ try {
     const target = p.locator('[data-i="' + i + '"]')
     if (mixed && k % 2 === 1) await target.tap()
     else await target.click()
-    await delay(260)
+    await delay(movie ? (j === 0 ? 1250 : 520) : 260)
     assert.ok(states[0].room.game.turnId !== g.turnId || states[0].room.game.phase === 'end')
   }
   assert.equal(states[0].room.game.phase, 'end')
   assert.equal(screens, 5)
 } finally {
+  await movie?.stop()
   await browser.close()
 }

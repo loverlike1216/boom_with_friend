@@ -6,6 +6,10 @@ process.env.PUBLIC_ORIGIN = 'https://game.example.org'
 process.env.SMTP_HOST = 'mail.invalid'
 process.env.SMTP_FROM = 'game@example.org'
 process.env.SMTP_PORT = '465'
+delete process.env.SMTP_USER_FILE
+delete process.env.SMTP_PASS_FILE
+process.env.SMTP_USER = crypto.randomUUID()
+process.env.SMTP_PASS = crypto.randomUUID()
 let captured
 const original = nodemailer.createTransport
 const time = Date.now

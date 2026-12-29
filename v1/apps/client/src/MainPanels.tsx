@@ -17,7 +17,19 @@ import {
 import { QRCodeSVG } from 'qrcode.react'
 import { type Room, type State, validName, weight, levels, seconds } from '../../../packages/protocol'
 import { Face, faces, themes } from './art'
-import { connect, logout, send, notice, endpoint, validate, useNetwork, invite } from './network'
+import {
+  connect,
+  logout,
+  send,
+  notice,
+  endpoint,
+  validate,
+  useNetwork,
+  invite,
+  managed,
+  native,
+  roomCode,
+} from './network'
 import type { Look } from './Board'
 
 export function Avatars({
@@ -32,7 +44,13 @@ export function Avatars({
   return (
     <div className="avatars">
       {faces.map((name, i) => (
-        <button key={name} aria-label={name} type="button" aria-pressed={i === avatar} onClick={() => choose(i)}>
+        <button
+          key={name}
+          aria-label={name}
+          type="button"
+          aria-pressed={i === avatar}
+          onClick={() => choose(i)}
+        >
           <Face i={i} frame={frame} />
         </button>
       ))}
@@ -44,7 +62,8 @@ export function Account({ frame, settings }: { frame: number; settings: () => vo
     [avatar, setAvatar] = useState(0),
     [name, setName] = useState(''),
     [email, setEmail] = useState('')
-  const { pending, status } = useNetwork()
+  const { pending, status, codeUntil } = useNetwork()
+  const cooldown = Math.max(0, Math.ceil((codeUntil - Date.now()) / 1000))
   const verify = endpoint.startsWith('https:')
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -101,9 +120,24 @@ export function Account({ frame, settings }: { frame: number; settings: () => vo
           <small>中英文和数字，中文占 2 位，全服唯一</small>
           {verify && (
             <div className="row">
-              <input name="code" required placeholder="验证码" />
-              <button type="button" onClick={() => connect({ mode: 'code', email })}>
-                发送验证码
+              <input
+                name="code"
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                placeholder="6 位验证码"
+              />
+              <button
+                type="button"
+                disabled={pending || cooldown > 0}
+                onClick={(e) => {
+                  const field = e.currentTarget.form?.elements.namedItem('email') as HTMLInputElement
+                  if (field.reportValidity()) connect({ mode: 'code', email })
+                }}
+              >
+                {cooldown ? cooldown + ' 秒后重发' : '发送验证码'}
               </button>
             </div>
           )}
@@ -121,11 +155,21 @@ export function Account({ frame, settings }: { frame: number; settings: () => vo
           先设置联机服务 <Server />
         </button>
       )}
-      {endpoint && (
-        <button type="button" className="flat" onClick={settings}>
-          <Server size={16} />
-          {status === '请登录' ? endpoint : status}
-        </button>
+      {managed ? (
+        <small aria-live="polite">
+          {status === '请登录'
+            ? reg
+              ? '邮箱验证通过后即可进入大厅'
+              : '使用邮箱登录，与好友在线对战'
+            : status}
+        </small>
+      ) : (
+        endpoint && (
+          <button type="button" className="flat" onClick={settings}>
+            <Server size={16} />
+            {status === '请登录' ? endpoint : status}
+          </button>
+        )
       )}
     </form>
   )
@@ -248,7 +292,15 @@ export function Home({ state, frame, left }: { state: State; frame: number; left
               inputMode="numeric"
               placeholder="输入房间码"
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={(e) => setCode(roomCode(e.target.value))}
+              onPaste={(e) => {
+                const raw = e.clipboardData.getData('text').trim()
+                if (/^\d+$/.test(raw)) return
+                e.preventDefault()
+                const parsed = roomCode(raw)
+                if (parsed) setCode(parsed)
+                else notice('请粘贴本游戏的邀请链接或六位房间码')
+              }}
             />
             <button>
               <Users />
@@ -277,9 +329,11 @@ export function Settings({ look, change }: { look: Look; change: (p: Partial<Loo
         credentials: 'omit',
         redirect: 'error',
       })
-      notice(reply.ok && (await reply.text()) === 'boom-v1' ? '联机服务正常，可以连接' : '地址不属于本游戏服务')
+      notice(
+        reply.ok && (await reply.text()) === 'boom-v1' ? '联机服务正常，可以连接' : '地址不属于本游戏服务',
+      )
     } catch {
-      notice('检测失败，请检查网络、地址和证书')
+      notice(managed ? '暂时无法连接，请检查网络后重试' : '检测失败，请检查网络、地址和证书')
     } finally {
       setTesting(false)
     }
@@ -295,17 +349,28 @@ export function Settings({ look, change }: { look: Look; change: (p: Partial<Loo
   return (
     <div className="stack">
       <h2>连接与外观</h2>
-      <div className="row">
-        <label>联机服务地址</label>
-        <button className="flat" disabled={testing} onClick={probe}>
-          {testing ? '检测中…' : '检测连接'}
-        </button>
-      </div>
-      <div className="row">
-        <input placeholder="协议、主机和端口" value={url} onChange={(e) => setUrl(e.target.value)} />
-        <button onClick={save}>连接</button>
-      </div>
-      <small>同一网络填写房主的局域网地址，公网使用 HTTPS。仅连接可信服务。</small>
+      {managed || !native ? (
+        <div className="row">
+          <b>{managed ? '在线服务' : '当前服务'}</b>
+          <button className="flat" disabled={testing} onClick={probe}>
+            {testing ? '检测中…' : '检测连接'}
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="row">
+            <label>联机服务地址</label>
+            <button className="flat" disabled={testing} onClick={probe}>
+              {testing ? '检测中…' : '检测连接'}
+            </button>
+          </div>
+          <div className="row">
+            <input placeholder="协议、主机和端口" value={url} onChange={(e) => setUrl(e.target.value)} />
+            <button onClick={save}>连接</button>
+          </div>
+          <small>同一网络填写房主的局域网地址，公网使用 HTTPS。仅连接可信服务。</small>
+        </>
+      )}
       <div className="tabs">
         {themes.map((s, i) => (
           <button

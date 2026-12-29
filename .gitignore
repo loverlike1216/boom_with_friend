@@ -20,3 +20,7 @@
 **/data/
 *.sqlite*
 *.db*
+/v1/deploy/private/
+/v1/deploy/public.env
+*.pem
+*.key

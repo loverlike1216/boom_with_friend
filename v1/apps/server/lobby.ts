@@ -2,7 +2,8 @@ import { choose, type Ticket } from './queue.ts'
 import { validLevel } from '../../packages/protocol/index.ts'
 import { randomInt, randomBytes } from 'node:crypto'
 import type { Server, Socket } from 'socket.io'
-import { authenticate, publicMode, localIP, setAvatar } from './accounts.ts'
+import { clientAddress, publicMode } from './public.ts'
+import { authenticate, localIP, setAvatar } from './accounts.ts'
 import { Match, shuffle, reset, validPage, type Page } from '../../packages/rules/index.ts'
 import {
   version,
@@ -191,7 +192,7 @@ export function lobby(io: Server) {
         publish(create([s], c.capacity, c.level ?? 1))
         return
       }
-      if (!allow('join' + s.conn!.handshake.address, 30, 60000)) return '尝试过多，稍后再试'
+      if (!allow('join' + s.conn!.data.ip, 30, 60000)) return '尝试过多，稍后再试'
       if (c.type !== 'join' || typeof c.code !== 'string') return '房间码无效'
       const room = rooms.get(c.code)
       if (!room) return '房间码无效或已失效'
@@ -246,7 +247,9 @@ export function lobby(io: Server) {
   }
   io.use(async (socket, next) => {
     const auth = socket.handshake.auth ?? {},
-      ip = socket.handshake.address
+      ip = clientAddress(socket.handshake.address, socket.handshake.headers['x-forwarded-for'])
+    if (!ip) return next(Error('服务入口配置异常'))
+    socket.data.ip = ip
     if (!publicMode && !localIP(ip)) return next(Error('此服务只允许局域网使用'))
     if (!allow('connect' + ip, 150, 10000) || auth.version !== version)
       return next(Error('连接过于频繁或版本不兼容'))
@@ -255,8 +258,18 @@ export function lobby(io: Server) {
     if (!seat) {
       if (!allow('auth' + ip, 45, 60000)) return next(Error('请求过多，请一分钟后重试'))
       try {
+        if (
+          publicMode &&
+          auth.mode === 'code' &&
+          (!allow('mail' + ip, 12, 60000) || !allow('mail-total', 120, 60000))
+        )
+          return next(Error('验证码请求过多，请稍后再试'))
         const info = await authenticate(auth)
-        if (typeof info === 'string') return next(Error(info))
+        if (typeof info === 'string') {
+          if (info === '验证码已发送，请查收邮箱')
+            return next(Object.assign(Error(info), { data: { mailSent: true } }))
+          return next(Error(info))
+        }
         seat = accounts.get(info.id)
         if (seat) {
           sessions.delete(seat.token)
