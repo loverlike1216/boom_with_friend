@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import fs from 'node:fs'
 const browser = await chromium.launch({ channel: 'chrome' })
-const folder = 'artifacts/steam/screens/'
+const mixed = process.env.MIXED === '1'
+const folder = mixed ? 'artifacts/reports/six/' : 'artifacts/steam/screens/'
 fs.mkdirSync(folder, { recursive: true })
 const pages = [],
   states = []
@@ -17,7 +18,12 @@ async function shot(p, name) {
 try {
   let room = ''
   for (const [i, name] of names.entries()) {
-    const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    const phone = mixed && i % 2 === 1
+    const p = await browser.newPage(
+      phone
+        ? { isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } }
+        : { viewport: { width: 1920, height: 1080 } },
+    )
     p.setDefaultTimeout(6500)
     pages.push(p)
     p.on('websocket', (w) =>
@@ -57,6 +63,9 @@ try {
       g = r.game
     if (g.phase === 'end') {
       await shot(pages[0], '06-results')
+      for (const state of states) assert.deepEqual(state.room.players, r.players)
+      assert.deepEqual(r.players.map((x) => x.rank).sort(), [1, 2, 3, 4, 5, 6])
+      if (mixed) await shot(pages[1], '08-mobile')
       console.log(
         'PASS 6 independent browser accounts to end',
         g.turnId,
@@ -89,7 +98,9 @@ try {
       }
     }
     const i = j === 0 ? 49 : options[Math.floor(Math.random() * options.length)]
-    await p.locator('[data-i="' + i + '"]').click()
+    const target = p.locator('[data-i="' + i + '"]')
+    if (mixed && k % 2 === 1) await target.tap()
+    else await target.click()
     await delay(260)
     assert.ok(states[0].room.game.turnId !== g.turnId || states[0].room.game.phase === 'end')
   }

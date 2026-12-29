@@ -56,3 +56,18 @@ pwsh -File scripts/emulator.ps1 -Second
 ## 最小验证
 
 tests/probe.mjs 与 scripts/native.ps1 -Probe 是单独的端到端收发探针。仅供受控开发机使用，使用 39147 端口，模拟器可通过 adb reverse 连接。正式客户端、服务和 Steam 目录均不包含探针。游戏联机测试未依赖探针。
+
+## 整包归档和核对
+
+完成正式构建和 Steam 目录生成后，准备测试专用的新服务，在 v1 中设置 URL 并运行 node tests/store.mjs，确认七张截图可用。另一次设置 MIXED=1 后重复该命令可复验六人桌面与触控视口混合局，证据写入 reports/six。结束后清除当前测试终端的 MIXED 环境变量。邮件流程可用 node --import tsx tests/mail.mjs 复验，仅替换独立测试进程的邮件传输，避免对外发信。
+
+在干净工作树执行以下命令。若文件已存在，给两条命令附加相同的 -Label 并使用新文件名。脚本会从当前提交归档源代码，复制两款安装包、独立服务、Web、Steam 材料、说明与指定的本地证据。新构建须另行记录真实验收，不能套用旧版报告。
+
+```powershell
+pwsh -File scripts/pack.ps1
+pwsh -File scripts/check-pack.ps1
+```
+
+完整包的 manifest.csv 列出包内各文件的相对路径、字节数和 SHA-256。单独的 SteamPipe 包只需解压到工作目录，不要把整个压缩包放进 Depot。校验脚本解压到独立目录，核对两个包、源提交、资源和哈希，解压位置记录在 .cache/checked-v1。对归档版启动服务时请使用其中 server/start.ps1，复验端口独立指定。服务数据不进入归档。
+
+从 source.zip 恢复后如需带来源信息构建，把同一完整包内的 SOURCE_COMMIT 复制到源码根。源码压缩包不带 Git 历史，需要再次使用完整归档脚本时应从仓库取对应提交。

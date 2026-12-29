@@ -6,6 +6,7 @@ $run=Get-Date -Format yyyyMMdd-HHmmss
 npm test 2>&1 | Tee-Object "$log/rules-$run.log"
 npm run build 2>&1 | Tee-Object "$log/build-$run.log"
 if(Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue){throw '测试端口已占用'}
+node --import tsx tests/mail.mjs 2>&1 | Tee-Object "$log/mail-$run.log"
 $env:TEST_PORT=$Port+1
 node tests/accounts.mjs 2>&1 | Tee-Object "$log/accounts-$run.log"
 $env:PORT=$Port
