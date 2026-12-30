@@ -36,7 +36,7 @@ export function Hero({ theme }: { theme: number }) {
       <div className="heroFlag">
         <Mark theme={theme} kind="flag" />
       </div>
-      <h1>
+      <h1 data-title="爆弹小队" aria-label="爆弹小队">
         爆弹<span>小队</span>
       </h1>
       <strong>BOOM WITH FRIEND</strong>
