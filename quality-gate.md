@@ -43,3 +43,7 @@ Windows x64 NSIS 未签名，依赖 WebView2 Runtime 与 .NET Framework 4.8。An
 [公网接入测试和构建记录](v1/docs/public-validation.md) 单列。上文统计和签名属于初次交付，跨网与实际邮箱送达尚无证据。
 
 国内单机预设和预算防护的本地结论为 ACCEPT WITH LIMITATIONS。见 [单机验证与计量范围](v1/docs/public-validation.md)。未发生购买或部署，不能按带宽样本承诺公网容量。
+
+## 当前局域网审核版 · 9a039f6
+
+ACCEPT WITH LIMITATIONS。新包、实际安装复验、八人长测和未验范围见 [局域网审核记录](v1/docs/lan-validation.md)。上方历次报告分别保留。用户审核结论尚未收到。
