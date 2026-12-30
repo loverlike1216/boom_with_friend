@@ -37,9 +37,24 @@ export function validate(raw: string) {
     return u.origin
   throw Error('局域网请填内网 IP，公网请使用 HTTPS')
 }
+// The host page never opens a player session. Two local tabs can play with independent accounts.
+export function connectionInput(raw: string) {
+  const s = raw.trim()
+  const u = new URL(
+    /^\d+\.\d+\.\d+\.\d+(?::\d+)?$/.test(s) ? 'http://' + s + (s.includes(':') ? '' : ':3210') : s,
+  )
+  const room = /^\?room=(\d{6})$/.exec(u.search)?.[1] || ''
+  if (room) u.search = ''
+  return { origin: validate(u.href), room }
+}
 const query = new URLSearchParams(location.search)
-export const invite = query.get('room')?.match(/^\d{6}$/)?.[0] || ''
-const sessionKey = 'session:' + endpoint
+const localWeb = !native && !managed
+export const hostPage = localWeb && query.get('lan') === '1'
+export const secondSeat = localWeb && query.get('seat') === '2'
+const savedInvite = native && !managed ? sessionStorage.getItem('join:' + endpoint) : null
+if (savedInvite) sessionStorage.removeItem('join:' + endpoint)
+export const invite = (savedInvite || query.get('room'))?.match(/^\d{6}$/)?.[0] || ''
+const sessionKey = (secondSeat ? 'seat2:' : 'session:') + endpoint
 let conn: Socket | undefined,
   rev = -1
 const subscribers = new Set<() => void>()
@@ -177,7 +192,7 @@ export function connect(input?: Record<string, unknown>) {
       const msg = ['websocket error', 'timeout'].includes(e.message)
         ? managed
           ? '暂时无法连接，请检查网络后重试'
-          : '连接失败，检查地址、网络与证书'
+          : '连接失败，请检查服务地址和本地网络访问权限'
         : e.message
       if (input && !signedIn) {
         s.disconnect()
@@ -196,4 +211,4 @@ document.addEventListener('visibilitychange', () => {
     else if (conn?.active) conn.connect()
   }
 })
-connect()
+if (!hostPage && endpoint) connect()

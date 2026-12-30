@@ -18,7 +18,9 @@ import { Face } from './art'
 import { Hero } from './Hero'
 import { Board, type Look } from './Board'
 import { Settings, Waiting, Account, Home } from './MainPanels'
-import { useNetwork, send, connect, notice } from './network'
+import { LanHost } from './LanHost'
+import './lan.css'
+import { useNetwork, send, connect, notice, hostPage, secondSeat } from './network'
 import { levels, next, type Room, type State } from '../../../packages/protocol'
 import './style.css'
 import './board.css'
@@ -278,7 +280,7 @@ function App() {
     <main className={'t' + look.theme + (look.motion ? ' motion' : '') + (fighting ? ' playing' : '')}>
       <header>
         <div className="brand">
-          <Bomb /> <span>BOOM WITH FRIEND</span>
+          <Bomb /> <span>BOOM WITH FRIEND</span>{secondSeat && <b>玩家二</b>}
         </div>
         <nav>
           {online && (
@@ -389,4 +391,4 @@ function App() {
     </main>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(hostPage ? <LanHost /> : <App />)

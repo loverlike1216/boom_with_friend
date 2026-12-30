@@ -18,8 +18,10 @@ aapt2 link "$stage/icons.zip" -I "$jar" --manifest apps/client/android/AndroidMa
 Copy-Item -Recurse $web "$stage/assets"
 & "$env:JAVA_HOME/bin/jar.exe" uf "$stage/app.apk" -C $stage assets
 zipalign -f 4 "$stage/app.apk" "$stage/aligned.apk"
-$key="$PWD/.cache/test.jks"
-$pass="$PWD/.cache/sign.local"
+$signDir=if($env:BOOM_LAN_TEST_SIGN_DIR){$env:BOOM_LAN_TEST_SIGN_DIR}else{"$PWD/.cache"}
+$key="$signDir/test.jks"
+$pass="$signDir/sign.local"
+if($env:BOOM_LAN_TEST_SIGN_DIR -and (!(Test-Path $key) -or !(Test-Path $pass))){throw '指定的测试签名材料不完整，禁止覆盖或更换'}
 try {
  if(!(Test-Path $key)){
    if(Test-Path $pass){throw "请先检查残留的签名文件"}

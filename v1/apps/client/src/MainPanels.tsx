@@ -23,7 +23,7 @@ import {
   send,
   notice,
   endpoint,
-  validate,
+  connectionInput,
   useNetwork,
   invite,
   managed,
@@ -323,7 +323,7 @@ export function Settings({ look, change }: { look: Look; change: (p: Partial<Loo
   async function probe() {
     setTesting(true)
     try {
-      const dest = validate(url)
+      const dest = connectionInput(url).origin
       const reply = await fetch(dest + '/health', {
         signal: AbortSignal.timeout(5000),
         credentials: 'omit',
@@ -333,14 +333,17 @@ export function Settings({ look, change }: { look: Look; change: (p: Partial<Loo
         reply.ok && (await reply.text()) === 'boom-v1' ? '联机服务正常，可以连接' : '地址不属于本游戏服务',
       )
     } catch {
-      notice(managed ? '暂时无法连接，请检查网络后重试' : '检测失败，请检查网络、地址和证书')
+      notice(managed ? '暂时无法连接，请检查网络后重试' : '请检查房主地址、同一 Wi-Fi 和本地网络访问权限')
     } finally {
       setTesting(false)
     }
   }
   function save() {
     try {
-      localStorage.setItem('endpoint', validate(url))
+      const { origin, room } = connectionInput(url)
+      localStorage.setItem('endpoint', origin)
+      if (room) sessionStorage.setItem('join:' + origin, room)
+      else sessionStorage.removeItem('join:' + origin)
       location.reload()
     } catch (e) {
       notice(e instanceof Error ? e.message : '地址错误')
@@ -368,7 +371,7 @@ export function Settings({ look, change }: { look: Look; change: (p: Partial<Loo
             <input placeholder="协议、主机和端口" value={url} onChange={(e) => setUrl(e.target.value)} />
             <button onClick={save}>连接</button>
           </div>
-          <small>同一网络填写房主的局域网地址，公网使用 HTTPS。仅连接可信服务。</small>
+          <small>粘贴房主的邀请链接，或填写局域网 IP（默认端口 3210）。仅连接可信服务。</small>
         </>
       )}
       <div className="tabs">
@@ -404,7 +407,7 @@ export function Settings({ look, change }: { look: Look; change: (p: Partial<Loo
     </div>
   )
 }
-async function copy(text: string) {
+export async function copy(text: string) {
   try {
     if (navigator.clipboard) await navigator.clipboard.writeText(text)
     else {
@@ -427,7 +430,7 @@ export function Waiting({ room: r, id, frame }: { room: Room; id: string; frame:
   const me = r.players.find((p) => p.id === id)!,
     host = r.host === id,
     inviteUrl = endpoint + '/?room=' + r.code
-  const loop = /^(localhost|127\.|10\.0\.2\.2)/.test(new URL(endpoint).hostname)
+  const loop = /^(localhost$|127\.|10\.0\.2\.2$)/.test(new URL(endpoint).hostname)
   return (
     <div className="waiting">
       <section className="card stack">

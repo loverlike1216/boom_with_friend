@@ -17,7 +17,7 @@ const mime: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
 }
-const http = createServer((req, res) => {
+export const http = createServer((req, res) => {
   const path = req.url?.split('?')[0] || '/'
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader(
