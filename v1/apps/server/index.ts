@@ -5,6 +5,9 @@ import { Server } from 'socket.io'
 import { lobby } from './lobby.ts'
 import { origin as official, publicMode, mailConfigured } from './public.ts'
 import { version } from '../../packages/protocol/index.ts'
+const websiteIcp = publicMode ? process.env.WEBSITE_ICP?.trim() : ''
+if (websiteIcp && !/^[\p{Script=Han}a-zA-Z0-9 -]{5,48}$/u.test(websiteIcp))
+  throw Error('WEBSITE_ICP 仅填写实际网站备案编号，不含 HTML')
 const dir = process.env.WEB_DIR || 'apps/client/dist'
 const mime: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
@@ -53,6 +56,11 @@ const http = createServer((req, res) => {
       return
     }
     res.setHeader('Content-Type', mime[extname(file)] || 'application/octet-stream')
+    if (websiteIcp && file === '/index.html') {
+      res.setHeader('Cache-Control', 'no-store')
+      res.end(buf.toString().replace('</head>', `<meta name="website-icp" content="${websiteIcp}"></head>`))
+      return
+    }
     res.end(buf)
   })
 })

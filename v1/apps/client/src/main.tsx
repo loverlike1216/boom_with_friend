@@ -79,7 +79,20 @@ function Ending({ r, frame }: { r: Room; frame: number }) {
     </section>
   )
 }
-function Battle({ s, r, look, left, online }: { s: State; r: Room; look: Look; left: number; online: boolean }) {
+const websiteIcp = document.querySelector<HTMLMetaElement>('meta[name="website-icp"]')?.content
+function Battle({
+  s,
+  r,
+  look,
+  left,
+  online,
+}: {
+  s: State
+  r: Room
+  look: Look
+  left: number
+  online: boolean
+}) {
   const g = r.game!,
     players = r.players,
     who = players[g.current],
@@ -105,7 +118,10 @@ function Battle({ s, r, look, left, online }: { s: State; r: Room; look: Look; l
         {levels[r.level]} · 当前每回合 {g.duration / 1000} 秒
       </small>
       {players.map((p, i) => (
-        <div className={'person seat ' + (i === g.current ? 'active ' : '') + (p.lives ? '' : 'out')} key={p.id}>
+        <div
+          className={'person seat ' + (i === g.current ? 'active ' : '') + (p.lives ? '' : 'out')}
+          key={p.id}
+        >
           <Face i={p.avatar} frame={look.frame} />
           <div>
             <b>
@@ -191,8 +207,8 @@ function Guide() {
       <h2>玩法手册</h2>
       <h3>最后存活者获胜</h3>
       <p>
-        2～8 人，每人三条命。准备后由房主开始，不限人数匹配满两人再招募 8 秒，满八人立即开始。随机排座，倒计时 3
-        秒后行动。
+        2～8 人，每人三条命。准备后由房主开始，不限人数匹配满两人再招募 8 秒，满八人立即开始。随机排座，倒计时
+        3 秒后行动。
       </p>
       <h3>四档共用同一地图规则</h3>
       <p>
@@ -253,7 +269,10 @@ function App() {
     localStorage.setItem('look', JSON.stringify(next))
     if (p.tone !== undefined || p.sound) beep(next)
   }
-  const left = Math.max(0, Math.ceil(((g?.deadline || s?.queue?.until || 0) - performance.now() - offset) / 1000))
+  const left = Math.max(
+    0,
+    Math.ceil(((g?.deadline || s?.queue?.until || 0) - performance.now() - offset) / 1000),
+  )
   const settings = () => setModal('settings')
   return (
     <main className={'t' + look.theme + (look.motion ? ' motion' : '') + (fighting ? ' playing' : '')}>
@@ -313,7 +332,21 @@ function App() {
           <Battle {...{ s, r, left, online, look }} />
         )}
       </div>
-      {!fighting && <footer>BOOM WITH FRIEND　·　v1</footer>}
+      {!fighting && (
+        <footer>
+          BOOM WITH FRIEND　·　v1
+          {websiteIcp && (
+            <a
+              href="https://beian.miit.gov.cn/"
+              rel="noopener noreferrer"
+              target="_blank"
+              style={{ color: 'inherit', marginLeft: 12, whiteSpace: 'nowrap', letterSpacing: 0 }}
+            >
+              {websiteIcp}
+            </a>
+          )}
+        </footer>
+      )}
       {modal && (
         <div
           className="overlay"

@@ -6,6 +6,7 @@ import validator from 'validator'
 import nodemailer from 'nodemailer'
 import { validName, validAvatar } from '../../packages/protocol/index.ts'
 
+import { mailBudget } from './budget.ts'
 import { publicMode, mail, mailConfigured } from './public.ts'
 const path = process.env.DB_FILE || 'data/players.sqlite'
 mkdirSync(dirname(path), { recursive: true })
@@ -25,6 +26,7 @@ type Account = {
 export const setAvatar = (id: string, a: number) =>
   db.prepare('UPDATE players SET avatar=? WHERE id=?').run(a, id)
 const codes = new Map<string, { value: string; until: number; tries: number }>()
+const reserveMail = mailBudget(db, process.env.MAIL_DAY_LIMIT, process.env.MAIL_MONTH_LIMIT)
 let running = 0
 function derive(password: string, salt: Uint8Array) {
   return new Promise<Buffer>((resolve, reject) =>
@@ -48,6 +50,7 @@ export async function authenticate(input: Record<string, unknown>) {
     for (const [id, c] of codes) if (c.until <= now) codes.delete(id)
     if ((codes.get(email)?.until ?? 0) > now + 240000) return '请在一分钟后重试'
     if (codes.size >= 500) return '验证服务繁忙'
+    if (!reserveMail(now)) return '注册邮件已达限额，请稍后再试。已有账号可直接登录'
     const transport = nodemailer.createTransport({
       host: mail.host,
       port: mail.port,

@@ -26,3 +26,17 @@ ACCEPT WITH LIMITATIONS · 2026-12-30。当前已完成托管准备，未上线�
 ## 未完成的外部验收
 
 BLOCKED_BY_ENVIRONMENT。未获得正式托管环境、发信渠道、Steamworks 应用信息或相应发布授权。Docker 容器实际运行、外网 DNS 与自动签证、真实邮箱送达、宽带与移动数据的安装版互联、Steam 首装审核均未验证。此前局域网 30 分钟长测属于上一候选版本，不能代替公网长测。上线前需要备份恢复和限流容量复核。
+
+## 国内小规模接入准备 · 2026-12-30
+
+在 v1 运行以下测试。证据在本地 artifacts/public/cost-105900。
+
+|复现|结果|
+|---|---|
+|pwsh -File scripts/test.ps1 -Port 39541|regression-final.log，8 项单元测试全通过含 1050 局。新增北京时间跨日、跨月、并发连接共享计数、重开库后持久、零额度和非法设置。模拟 SMTP 发送失败计入预算，额度用完仍能登录。另有四档整队、移动界面、倒计时和排名回归。|
+|pwsh -File scripts/test-public.ps1 -Port 39543|edge-final.log，本机 Caddy、HTTPS、WSS、测试收件、邀请、匹配和网页备案号展示及跳转目标均通过。|
+|npm run build 后 node tests/small-host.mjs|usage.log，8 个回环连接，80 步打到排名。约 28.87 秒内接收 688 个 state 事件，共 2498393 字节。均值 0.692 Mbps，固定一秒区间最高 1.439 Mbps。|
+|node tests/guide.mjs|guide.log，价格计算、域名联动及非法输入、清单恢复、四档屏幕宽度通过。产出 5 页 PDF，经渲染查看和文本核对。|
+|bash deploy/aliyun-init.sh --preview 及 docker compose config --quiet|config.log，预览变量、错误域名拒绝、HTTPS 源、杭州 SMTP、预算和仅网关发布端口通过。|
+
+带宽只算 JSON 有效载荷，随机棋盘、约 350 毫秒的操作间隔、单局单桌，未含静态文件、握手或传输开销。它仅用于选择第一台测试机。实际并发、跨运营商和晚高峰稳定性须在获准的实机上测量。Linux 写入权限、Docker 容器运行和真实发信仍待验证。

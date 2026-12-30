@@ -6,6 +6,8 @@ process.env.PUBLIC_ORIGIN = 'https://game.example.org'
 process.env.SMTP_HOST = 'mail.invalid'
 process.env.SMTP_FROM = 'game@example.org'
 process.env.SMTP_PORT = '465'
+process.env.MAIL_MONTH_LIMIT = '4'
+process.env.MAIL_DAY_LIMIT = '4'
 delete process.env.SMTP_USER_FILE
 delete process.env.SMTP_PASS_FILE
 process.env.SMTP_USER = crypto.randomUUID()
@@ -14,7 +16,7 @@ let captured
 const original = nodemailer.createTransport
 const time = Date.now
 let delta = 0
-Date.now = () => time() + delta
+Date.now = () => Date.parse('2026-12-01T01:00:00Z') + delta
 nodemailer.createTransport = (config) => {
   assert.ok(config.secure && config.requireTLS)
   return {
@@ -50,7 +52,12 @@ try {
   assert.equal(await enter(captured), invalid)
   assert.ok((await authenticate({ ...user, mode: 'login' })).id)
   assert.equal(await authenticate({ mode: 'code', email: 'bounce@example.org' }), '邮件发送失败，请稍后重试')
-  console.log('PASS simulated transport, cooldown, attempt cap, expiry, verified login, replay, failure handling')
+  assert.match(String(await authenticate({ mode: 'code', email: 'next@example.org' })), /注册邮件已达限额/)
+  assert.ok((await authenticate({ ...user, mode: 'login' })).id)
+  console.log('PASS send budget counts failed submissions, existing login still available')
+  console.log(
+    'PASS simulated transport, cooldown, attempt cap, expiry, verified login, replay, failure handling',
+  )
 } finally {
   nodemailer.createTransport = original
   Date.now = time

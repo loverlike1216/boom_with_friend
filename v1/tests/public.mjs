@@ -173,6 +173,7 @@ try {
     PORT: String(port + 1),
     HOST: '127.0.0.1',
     WEB_DIR: work + '/web',
+    WEBSITE_ICP: '备案展示测试',
     DB_FILE: work + '/store.sqlite',
     SMTP_HOST: 'localhost',
     SMTP_PORT: String(mail.address().port),
@@ -219,6 +220,9 @@ try {
   await a.getByText(origin + '/?room=' + code, { exact: true }).waitFor()
   await a.screenshot({ path: dir + '/public-invite.png' })
   const b = await page(false, code)
+  const icp = b.getByRole('link', { name: '备案展示测试' })
+  assert.equal(await icp.getAttribute('href'), 'https://beian.miit.gov.cn/')
+  console.log('PASS optional website filing footer and MIIT link')
   await register(b, 2)
   assert.ok((await b.getByPlaceholder('输入房间码').inputValue()) === code)
   await btn(b, '加入').click()

@@ -11,6 +11,9 @@ services:
       REQUIRE_PUBLIC: "1"
       TRUST_PROXY: "1"
       DB_FILE: /game/data/players.sqlite
+      WEBSITE_ICP: "${WEBSITE_ICP:-}"
+      MAIL_DAY_LIMIT: "${MAIL_DAY_LIMIT:-}"
+      MAIL_MONTH_LIMIT: "${MAIL_MONTH_LIMIT:-}"
       SMTP_HOST: ${SMTP_HOST:?provide SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-465}
       SMTP_FROM: ${SMTP_FROM:?provide SMTP_FROM}
