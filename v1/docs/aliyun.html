@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>爆弹小队 · 国内联机采购与开通手册</title>
+<style>
+*{box-sizing:border-box}body{background:#fff6e3;color:#392932;font:16px/1.8 "Microsoft YaHei",sans-serif;margin:0}main{max-width:980px;margin:auto;padding:30px 24px 60px}header,article,section{background:#fffdf7;border:2px solid;border-radius:20px;margin-bottom:24px;padding:22px 28px;box-shadow:0 4px #392932}
+header{background:#95e5c9}h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:10px 0}h2{font-size:21px;margin:0 0 12px;line-height:1.5}strong{font-weight:800}p{margin:10px 0}header small{letter-spacing:2px;font-weight:bold}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}a{color:#005856;font-weight:700;text-underline-offset:4px;overflow-wrap:anywhere}nav a{background:#fffdf7;padding:4px 12px;border-radius:15px;text-decoration:none;border:1px solid #392932}nav a:hover{background:#ffdf76}
+ol,ul{padding-left:24px;margin:8px 0}li{margin-bottom:8px}pre,blockquote{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:14px 0;padding:15px;border-radius:10px;background:#f5eddc;font:inherit}pre{background:#342b39;color:white;font:14px/1.7 Consolas,monospace}code{overflow-wrap:anywhere}input{font:inherit;border:1.5px solid #614e4b;border-radius:9px;background:white;width:100%;padding:5px 10px;color:inherit}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#00624b}label{display:block;font-size:15px;font-weight:bold}label.done{border-top:1px dashed #d4bfa6;padding-top:12px;margin-top:16px;cursor:pointer}label:has(:checked){color:#00604a}summary{cursor:pointer;font-weight:700}#total{font-size:25px;font-weight:800}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:14px 0}#price{background:#ffe086}.flag{background:#fdd8c9;padding:12px 14px;border-radius:10px}button{font:inherit;font-weight:bold;border-radius:10px;border:1.5px solid;padding:4px 12px;background:#fff;cursor:pointer}progress{vertical-align:middle;accent-color:#00745a;max-width:55%}small{font-size:13px}
+@media(max-width:600px){main{padding:14px}header,article,section{padding:18px}h2{font-size:19px}}@media print{body{background:white}main{padding:0}article,header,section{box-shadow:none;border:0;padding:0;margin:12px 0}h2{break-after:avoid}button,nav{display:none}li,pre,blockquote{break-inside:avoid}a[href^=http]:after{content:" (" attr(href) ")";font-size:10px}input{border:0}a{color:#333}}
+@media print{
+@page{size:A4;margin:14mm 15mm 14mm}
+body{font:13.5px/1.68 "Microsoft YaHei",sans-serif}
+h1{font-size:27px}h2{font-size:19px;border-bottom:2px solid #36644e;padding-bottom:6px}
+header p:last-of-type,header small:last-child,#domain,#hint,.domainhint,a[href^=http]:after{display:none}
+header{background:#95e5c9;padding:16px 20px}header p{margin-bottom:0}article,section{margin-bottom:18px}
+small{font-size:12px}label{font-size:13px}input{height:22px;padding:0 4px}input[type=checkbox]{width:15px;height:15px}
+#total{font-size:17px}.grid{grid-template-columns:repeat(5,1fr);gap:8px;margin:5px 0}pre{font-size:12px}pre,blockquote{padding:10px}
+#price{padding:14px}#price h2{font-size:17px}#shop,article:nth-of-type(4),article:nth-of-type(6),#go{break-before:page}
+#check,#price,article:nth-of-type(4),#mail{font-size:13px;line-height:1.46}
+#check p,#price p,article:nth-of-type(4) li,#mail p,#mail li{margin:5px 0}
+#check blockquote,#check .flag{padding:8px;margin:6px 0}label.done{margin-top:6px;padding-top:6px}
+#shop,#go,article:nth-of-type(6){font-size:15px}a{color:#006657}
+}
+</style></head><body><main>
+<header><small>BOOM WITH FRIEND　/　v1　·　2026-12-30</small><h1>国内联机采购与开通手册</h1>
+<p>给第一桌 2～8 名玩家准备一个统一入口。房主也只需安装游戏。此页只做本地计算和勾选，不会购买、申请备案、提交表单、访问你的云账户或发送邮件。点击外部链接会打开相应官网。</p>
+<nav><a href="#check">先问清楚</a><a href="#price">算预算</a><a href="#shop">买资源</a><a href="#mail">配邮箱</a><a href="#go">交接与验收</a></nav>
+<p><progress id="bar" max="8" value="0"></progress> <span id="count"></span>　<button onclick="print()">打印 / 存为 PDF</button></p>
+<small>进度尝试保存在此浏览器，换设备或限制本地文件存储时可能不保留。此页面无密码输入框。</small></header>
+<article id="check"><h2>01　先花 0 元确认接入资格</h2>
+<p>如果目前是个人、没有运营主体，先向阿里云确认所在省份和实际用途。给固定朋友测试与公开注册运营要分别询问。不要把游戏填成个人博客，也不要把不收费当作自动豁免。</p>
+<ol><li>打开 <a href="https://www.aliyun.com/">阿里云官网</a>，选择右上角客服 → 售前咨询，或拨打 <b>400-801-3260</b>，请转备案和邮件推送产品支持。<a href="https://help.aliyun.com/zh/document_detail/464625.html">官方联系方式</a></li>
+<li>把下面的文字补全后发送，要求区分不同阶段答复，保留回复。请同时向所在地通信管理局、出版主管部门确认适用要求，云厂商答复只解决其产品与接入条件。</li></ol>
+<blockquote id="question">我在【省份】，目前是【个人或单位】，开发一款 2～8 人回合制联网扫雷游戏。Windows 客户端、Android APK 和网页邀请入口共用 HTTPS/WSS 服务。用户通过邮箱验证码注册，可以创建房间、随机匹配。请分别说明仅限指定好友的非公开技术测试，以及今后面向公众开放注册和匹配时的条件。能否用个人实名账户的 99 元 ECS 接入？网站、APP 分别如何备案？是否需要出版、运营等前置资质或合作主体？个人账号能否在华东 1 杭州启用 DirectMail 触发邮件和 SMTP 465，向外部普通邮箱发送注册验证码？是否有额外条件或预存要求？</blockquote>
+<button id="copy">复制咨询内容</button> <span id="copied"></span>
+<p class="flag"><b>若实际业务不允许接入，先不买。</b> 可保留局域网试玩，申请进一步确认，或让符合要求的出版、运营合作方确定主体和域名归属。没有确认前不要对外开放注册或把正式游戏发布给公众。</p>
+<p>境内互联网信息服务涉及网站和 APP 备案。国家新闻出版署的国产网络游戏出版审批要求另列出版单位、游戏运营机构资质等条件。域名实名、ICP备案、经营许可和游戏出版审批解决不同问题。邮箱验证码仅验证邮箱控制权。</p>
+<small><a href="https://www.miit.gov.cn/zwgk/zcjd/art/2023/art_39b4f1acc36745b98478e0ec3e07128d.html">工信部 APP 备案说明</a>　<a href="https://www.nppa.gov.cn/bsfw/xksx/cbfxl/wlcbfwspsx/202210/t20221013_600725.html">国家新闻出版署审批条件</a>　<a href="https://help.aliyun.com/zh/icp-filing/basic-icp-service/user-guide/pre-approvals">前置审批说明</a></small>
+<label class="done"><input type="checkbox"> 已核对接入范围、适用主体和发信条件</label></article>
+<section id="price"><h2>预算　把下单页面的数字填进来</h2>
+<p>推荐阿里云中国内地 ECS 经济型 e，普通英文 .cn，DirectMail 按量。默认用未打折的域名预算，结算页若显示活动价可改为 30 和 38。服务器按符合活动条件估算。</p>
+<div class="grid"><label>服务器首年 ¥<input id="a" type="number" min="0" value="99"></label><label>域名首年 ¥<input id="b" type="number" min="0" value="38"></label><label>服务器续年 ¥<input id="c" type="number" min="0" value="99"></label><label>域名续年 ¥<input id="d" type="number" min="0" value="42"></label><label>每年计费邮件数<input id="e" type="number" min="0" value="0"></label></div>
+<div id="total" aria-live="polite"></div><small>计费封数应扣除实际抵扣的免费封数。默认两年按相同的计费封数计算。费用只含基础资源，不含发行审批、人工、额外备份、短信、Steam 或业务合规成本。</small>
+<p>官方 99 计划标价锁定至 2029-03-31，仍须看资格、库存和续费订单，超期重新核价。<a href="https://www.aliyun.com/benefit/scene/swas">38 元轻量活动</a>属于限时抢购，若只追首年且符合条件可以低至 68～76 元加邮件，不要为同一游戏同时购买两台，续费同价未计入本建议。</p>
+<small><a href="https://www.aliyun.com/activity/ecs/99program">ECS 活动</a>　<a href="https://www.aliyun.com/benefit/select/ecs">抢购与适用条件</a>　<a href="https://wanwang.aliyun.com/help/price.html/">万网普通域名价表</a>　<a href="https://help.aliyun.com/zh/direct-mail/billing-methods">邮件计价</a></small></section>
+<article id="shop"><h2>02　确定账户和唯一主域名</h2>
+<ol><li>确定实际备案主体后，在<a href="https://www.aliyun.com/">阿里云</a>注册，按主体选择个人或企业完成实名。只在官方界面操作。使用同一主体、同一账号管理域名、ECS、邮件和备案。保存找回方式，开启多因素验证。</li>
+<li>进入<a href="https://wanwang.aliyun.com/domain">万网域名注册</a>，输入喜欢的英文前缀，例如 boomwithfriend。选择“普通注册”的英文 .cn 一年。下划线不能用于这里的主机名。示例没有查可注册性。若已被占用，换前缀，避开一口价、溢价和转售。</li>
+<li>在域名控制台的“信息模板”新建与实际主体一致的持有人资料，完成邮箱验证和实名。结算时选该模板。不要附加企业邮箱、建站服务、付费 SSL、域名锁或付费 DNS。确认注册与续费单价，完成注册后看域名状态和实名结果。<a href="https://help.aliyun.com/zh/dws/getting-started">官方操作图解</a></li></ol>
+<label><span class="domainhint">填入你的普通英文 .cn 主域名，自动生成后文示例</span><input id="domain" placeholder="这里填主域名，不带 www 或 https" autocomplete="off"></label><small id="hint"></small>
+<pre id="names"></pre>
+<label class="done"><input type="checkbox"> 域名实名持有人与备案主体一致</label></article>
+<article><h2>03　从活动页购买一台服务器</h2>
+<ol><li>打开<a href="https://www.aliyun.com/activity/ecs/99program">99 元 ECS 活动页</a>，核对活动规则和资格。选择“经济型 e”，不要误选日常价订单。下单总额若明显高于 99 元先返回活动页。</li>
+<li>首选华东 1 杭州。无库存选华东 2 上海，北方玩家集中可优先华北 2 北京，以实际可选地域为准。确认 2 vCPU、2 GiB、3 Mbps 固定公网带宽、公网 IPv4、40 GiB ESSD Entry、1 年。操作系统优先 Ubuntu 24.04 LTS x86_64 公共镜像。套餐若仅有应用镜像或系统选择不同，先核实再付款。</li>
+<li>网络使用默认专有网络和交换机即可。先选受限的安全组，使用云控制台安全登录或本地密钥对。下载的私钥只在本人设备保管。不要额外购买 Windows、独立数据库、负载均衡、对象存储、CDN、第二个公网地址或附带付费产品。</li>
+<li>在 <a href="https://ecs.console.aliyun.com/">ECS 控制台</a> 切到相同地域，进入“实例与镜像 → 实例”。状态应为“运行中”，记录公网 IPv4、系统、到期日。不要用 10、192.168 或 172.16～31 开头的私网地址。提前 30 天设置续费提醒。</li></ol>
+<p>小规模测试优先一桌。本地一局 8 个独立连接，80 次开格，约 28.87 秒，发送的状态 JSON 平均 0.69 Mbps，固定一秒区间最高 1.44 Mbps。未含 TLS、协议头、静态资源下载及其它流量。先测后扩容。</p>
+<label class="done"><input type="checkbox"> 已核对地域、系统、公网地址、价格与续费</label></article>
+<article><h2>04　办理与你的用途相符的手续</h2>
+<ol><li>进入<a href="https://bsn.console.aliyun.com/">阿里云备案控制台</a>，在“可备案实例管理”找到刚购买的实例。ECS 的一般条件包括中国内地、包年包月累计至少三个月和公网带宽。符合服务器条件不表示业务已获批。<a href="https://help.aliyun.com/zh/icp-filing/basic-icp-service/user-guide/icp-filing-server-access-information-check">服务器要求</a></li>
+<li>如果主体首次申请，按向导办理首次备案，真实填写网站用途、主办者、负责人、域名、实例及材料。网站和 Android APP 按各自要求核对。遇到资质或前置审批提示先处理，不能改成其他业务名称继续。游戏公开发行要单独核对出版审批、实名防沉迷、个人信息保护及运营主体要求。</li>
+<li>完成初审、电话核实、工信部短信核验和管局审核。收到核验短信后按要求在 24 小时内通过<a href="https://beian.miit.gov.cn/">工信部系统</a>办理，验证码不要交给别人。审核通过前不要向公众提供服务。</li>
+<li>获得网站备案号后，维护人员在 deploy/public.env 新增 WEBSITE_ICP=实际网站备案编号。网页页脚会展示并链接工信部。按要求在网站开通之日起 30 日内办理公安联网备案并根据核发材料另行挂标。网站页脚不替代 APP 备案或公安备案。<a href="https://help.aliyun.com/zh/icp-filing/basic-icp-service/getting-started/quick-start-for-icp-filing-for-personal-websites">备案流程说明</a></li></ol>
+<label class="done"><input type="checkbox"> 已完成当前范围所需的接入及前置手续</label></article>
+<article id="mail"><h2>05　开通验证码发信服务</h2>
+<p>玩家用自己的邮箱收验证码，开发方只开通发信服务。此处不购买企业邮箱，也不购买邮件包。若将来需要接收客服邮件，再单独安排收件地址。</p>
+<ol><li>访问<a href="https://www.aliyun.com/product/directmail">阿里云邮件推送 DirectMail</a>，先看开通条件，确认支持个人或对应主体的 SMTP。开通后使用按量计费。主账户总计 2,000 封免费额度，每日最多免费 200 封，用完后每千封 2 元。上限由账号实际剩余额度及发信等级决定。</li>
+<li>进<a href="https://dm.console.aliyun.com/">邮件推送控制台</a>，地域选择华东 1（杭州）。找“邮件设置 → 发信域名 → 新建域名”，输入 <code data-prefix="dm."></code>。ECS 和邮件可不在同一个地域。下列 SMTP 主机仅配杭州邮件服务。</li>
+<li>同账号管理 DNS 时可按页面提示授权自动解析。手动方式进入“域名配置”，逐条核对系统显示的类型、主机记录、记录值和优先级。在<a href="https://dns.console.aliyun.com/">云解析 DNS</a>点主域名 → 解析设置 → 添加记录。只填这次实际生成的记录，完整域名不要重复拼接，原有 MX 或 TXT 不要覆盖。SPF、DKIM、MX、所有权验证和 DMARC 按控制台的实际要求设置。</li>
+<li>等待约 20 分钟再点“验证”。未通过先核对 DNS 托管位置、主机名重复、TXT 内容和 MX 优先级。不要跳过域名验证。<a href="https://help.aliyun.com/zh/direct-mail/getting-started/simplified-procedure-of-configuring-email-delivery">配置步骤</a></li>
+<li>选“发信地址 → 创建发信地址”，前缀 noreply，域名 <code data-prefix="dm."></code>，类型选“触发邮件”。找到该地址的“SMTP 设置”或“设置 SMTP 密码”，生成专用密码，保存在你自己的密码管理器。若不能设置或没有权限，先咨询支持，检查账号资质，不要购买额外资源包。</li></ol>
+<pre id="smtp"></pre>
+<p>发件人与 SMTP 用户名一致。密码只在服务器交互终端输入，切勿发到聊天、截图、Git 或普通配置文件。465 为 TLS 出站，无需开放服务器 465 入站。<a href="https://help.aliyun.com/zh/direct-mail/smtp-endpoints">SMTP 地址</a> · <a href="https://help.aliyun.com/zh/direct-mail/user-guide/send-emails-using-smtp">认证说明</a></p>
+<p>本项目阿里云配置设每天 100、每月 1,000 次验证码尝试。按北京时间计数，失败也占预算。免费额度耗尽后本游戏每月最多约 2 元，全年最多约 24 元。仅限单实例、持久数据库正常、未重置计数且密钥专用的情况。其他发信、账号被盗或云服务费用不在此限。建议在费用中心开启余额和账单提醒。</p>
+<label class="done"><input type="checkbox"> 发信域名已验证，触发地址和 SMTP 密码已配置</label></article>
+<article><h2>06　配置游戏地址与服务器</h2>
+<ol><li>符合对外服务条件后，在<a href="https://dns.console.aliyun.com/">云解析 DNS</a> 的主域名下添加记录。类型 A，主机记录 play，线路默认，记录值填写服务器公网 IPv4，TTL 保留默认。先不要启用代理、CDN 或 AAAA。<a href="https://help.aliyun.com/zh/dns/pubz-add-parsing-record">DNS 操作</a></li>
+<li>打开 ECS 实例详情 → 安全组 → 管理规则。公网服务仅需 TCP 80、443 入站。管理入口按需仅限自己的可信来源，已有安全登录方式保留。不要对公网开放数据库、3210、SMTP 入站或所有端口。<a href="https://help.aliyun.com/zh/ecs/user-guide/start-using-security-groups">安全组说明</a></li>
+<li>将部署包解压，维护人员把 server 目录传到主机内受保护的目录，保留子目录。主机准备<a href="https://docs.docker.com/engine/install/ubuntu/">Docker Engine 和 Compose 插件</a>，命令从 server 目录执行。先用 preview 检查域名拼写。</li></ol>
+<pre id="init"></pre>
+<p>第二行仅用于全新、常规 Ubuntu Docker 主机。两次隐藏输入 SMTP 专用密码，脚本会生成 deploy/public.env 及只读私密文件，已有文件时拒绝覆盖。确认 node 用户 UID 1000 的映射及文件权限，配置实际网站备案号。若使用其他后缀、发信地址、邮件地域或无根容器，改按公网开通说明手动配置。</p>
+<pre>sudo docker compose --env-file deploy/public.env -f deploy/compose.yaml config --quiet</pre>
+<p>上面只核对配置。以下命令会实际启动公网服务，请只在取得所需授权和接入条件后运行。Caddy 自动处理证书申请与续期。<a href="https://caddyserver.com/docs/automatic-https">工作条件</a></p>
+<pre>sudo docker compose --env-file deploy/public.env -f deploy/compose.yaml up -d --build
+sudo docker compose --env-file deploy/public.env -f deploy/compose.yaml ps</pre>
+<p>游戏容器应显示 healthy，网关应运行。若镜像无法拉取，先核实网络、供应商受信镜像和版本，如果出现内存不足，优先在独立构建机制作镜像。不要清空数据卷重试。</p>
+<label class="done"><input type="checkbox"> 指定范围内 HTTPS、WSS 和服务健康检查通过</label></article>
+<article id="go"><h2>07　发给开发方的信息</h2>
+<pre id="handoff"></pre>
+<p>保留主账号控制权。授权时说明可操作的实例、范围和时限。用控制台授予受限的临时项目权限，或指定已安全配置的 SSH 别名。不要提供密码、授权码、密钥文件、短信验证码或实名证件。仅有网址不代表有部署权限。</p>
+<p>正式域名绑定由开发方完成，当前局域网包不会自动变为公网包。正式入口可用后，在干净的完整 Git 工作树的 v1 内复核以下命令。</p>
+<pre id="build"></pre>
+<label class="done"><input type="checkbox"> 开发方验证域名并生成新安装包</label></article>
+<article><h2>08　第一次跨网验收</h2>
+<ol><li>电脑使用家庭宽带，手机关闭 Wi-Fi 使用移动数据。双方安装新包，确认不出现服务器地址填写框。安卓测试签名不同的旧包应先妥善保留数据再处理。</li>
+<li>使用两个同意收信的测试邮箱注册，核对收件时间、垃圾邮件箱、验证码错误及正确注册。登录后分别测试好友房、六位码、邀请链接、同档双人随机匹配。打到排名，再重连。</li>
+<li>新开一局 8 人，比较同城与跨省网络高峰延迟、带宽、内存和发送量。日常若带宽持续接近上限再考虑升配。备份账号数据库到独立受保护位置，实测还原副本。重启服务会中断房间和会话。</li>
+<li>出现故障按层定位。网页打不开查 DNS、安全组和证书，网页正常但联机失败查 WSS 和代理，无法收码查发信域名、SMTP、出站、日月预算和退信。/ready 通过不代表邮件一定送达。</li></ol>
+<label class="done"><input type="checkbox"> 两种网络完整对局、邮件送达、备份恢复已验收</label></article>
+<script>
+const $=id=>document.getElementById(id)
+const fields=['a','b','c','d','e'].map($)
+function calc(){
+const [a,b,c,d,e]=fields.map(f=>Math.max(0,Number(f.value)||0))
+$('total').textContent='首年 ¥'+(a+b+e*.002).toFixed(2)+'　续年 ¥'+(c+d+e*.002).toFixed(2)
+}
+fields.forEach(f=>f.oninput=calc);calc()
+function fill(){
+const val=$('domain').value.trim().toLowerCase()
+const ok=/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.cn$/.test(val)&&val!=='example.cn'
+const d=ok?val:'你的主域名.cn'
+$('hint').textContent=ok?'仅核对格式，尚未验证所有权、注册状态或 DNS。':'请输入一个普通英文 .cn 主域名，下文目前为占位内容。'
+document.querySelectorAll('[data-prefix]').forEach(x=>x.textContent=x.dataset.prefix+d)
+const u='https://play.'+d
+$('names').textContent='游戏入口　'+u+'\n发信域名　dm.'+d+'\n发件地址　noreply@dm.'+d
+$('smtp').textContent='SMTP 主机　smtpdm.aliyun.com\n加密端口　465\n发信地址和用户名　noreply@dm.'+d
+$('init').textContent='bash deploy/aliyun-init.sh --preview '+d+'\nsudo bash deploy/aliyun-init.sh --write '+d
+$('handoff').textContent='当前批准的使用范围和备案状态　【填写】\n服务器地域与系统　【填写】\n游戏入口　'+u+'\n邮件杭州节点　noreply@dm.'+d+'\nSMTP 密码是否已在主机配置　【是或否】\n允许的操作及临时连接方式　【填写】'
+$('build').textContent='node scripts/check-public.mjs '+u+'\npwsh -File scripts/public-client.ps1 -Origin '+u
+}
+$('domain').oninput=fill;fill()
+const list=[...document.querySelectorAll('input[type=checkbox]')]
+function mark(){const n=list.filter(c=>c.checked).length;$('bar').value=n;$('count').textContent=n+' / '+list.length+' 项已核对'}
+list.forEach((c,i)=>{const k='boom-v1-guide-'+i;try{c.checked=localStorage.getItem(k)==='1'}catch{};c.onchange=()=>{try{localStorage.setItem(k,c.checked?'1':'0')}catch{};mark()}});mark()
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('question').innerText);$('copied').textContent='已复制，请自行补充方括号内容'}catch{$('copied').textContent='请直接选中上面的文字复制'}}
+</script></main></body></html>

@@ -1,0 +1,68 @@
+{
+  "checkpoint_id": "CP-20261230-001",
+  "project_id": "boom_with_friend",
+  "repository": "https://github.com/loverlike1216/boom_with_friend.git",
+  "branch": "dev/v1",
+  "base_commit": "89b5b84bdb612637c1b413882d4647199d106d16",
+  "head_commit": "691a6f8aa0c3baadd037b8babd5be73bf6be6c71",
+  "product_commit": "592b001db06eabd25ff28c601ddeda854606bdad",
+  "active_version": "v1",
+  "version_status": "ACTIVE",
+  "current_stage": "本地候选交付",
+  "checkpoint_reason": "验收归档前对账",
+  "architecture_ref": "guide.md",
+  "completed": [
+    "Windows NSIS",
+    "Android 测试签名 APK",
+    "独立 Web 和服务",
+    "SteamPipe 内容及模板",
+    "锁文件重建",
+    "八人长测与安装后对局"
+  ],
+  "next_actions": [
+    "核对交付压缩包及 Git 状态",
+    "按授权补充外部设备和服务证据"
+  ],
+  "active_decisions": [
+    "2～8 人连续地图",
+    "四档仅区分时间",
+    "整队匹配",
+    "个人标记不传输",
+    "邮箱注册及单库唯一 ID"
+  ],
+  "blockers": [
+    "独立物理设备与干净系统",
+    "P-001"
+  ],
+  "critical_issues": [],
+  "latest_validation": [
+    "1050 局及固定三人七步",
+    "安装版与浏览器 3+5",
+    "1800.436 秒，148 局，10597 次开格，132 次主动重连，854 次全员状态比对，未见意外断线或状态差异"
+  ],
+  "known_limitations": [
+    "issue.md"
+  ],
+  "do_not_change": [
+    "main",
+    "md 原件",
+    "既有签名和用户数据",
+    "v1"
+  ],
+  "invariants": [
+    "只有服务器可裁决开格与计时",
+    "仅出局者主动透视可看隐藏雷位",
+    "每局仅一名胜者"
+  ],
+  "open_ai_problems": [
+    "P-001"
+  ],
+  "evidence_refs": [
+    "quality-gate.md",
+    "v1/artifacts/reports/SHA256.csv",
+    "v1/artifacts/reports/levels-long.log"
+  ],
+  "resume_from": "checkpoint.md",
+  "created_at": "2026-12-30T02:41:50.6025436+08:00",
+  "status": "VALID"
+}

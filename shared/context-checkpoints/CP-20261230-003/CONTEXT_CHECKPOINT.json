@@ -1,0 +1,87 @@
+{
+  "checkpoint_id": "CP-20261230-003",
+  "project_id": "boom_with_friend",
+  "repository": "https://github.com/loverlike1216/boom_with_friend.git",
+  "branch": "dev/v1",
+  "base_commit": "89b5b84bdb612637c1b413882d4647199d106d16",
+  "head_commit": "68ff87722941048ab749edae5d498c356ed3ec15",
+  "product_commit": "68ff87722941048ab749edae5d498c356ed3ec15",
+  "active_version": "v1",
+  "version_status": "ACTIVE",
+  "current_stage": "国内小规模接入准备",
+  "checkpoint_reason": "国内低成本服务器选型与部署预设",
+  "architecture_ref": "guide.md",
+  "completed": [
+    "Windows NSIS",
+    "Android 测试签名 APK",
+    "独立 Web 和服务",
+    "SteamPipe 内容及模板",
+    "锁文件重建",
+    "八人长测与安装后对局",
+    "公网安装包自动绑定地址",
+    "内置浏览器来源和移动网页经 TLS 中继联机",
+    "独立安装包构建演练",
+    "Steam 对局预告片",
+    "国内采购交互手册和打印版",
+    "单机发信预算与可选备案号展示",
+    "单桌带宽采样与部署预览"
+  ],
+  "next_actions": [
+    "按真实用途确认接入主体、备案和发布条件，确认后单独授权采购和部署",
+    "取得授权的公网入口和已验证发件渠道",
+    "在正式服务复验发信与跨网对局",
+    "生成绑定真实地址的 Windows、Android 和 Steam 内容",
+    "获得 Steamworks 配置后按授权继续"
+  ],
+  "active_decisions": [
+    "2～8 人连续地图",
+    "四档仅区分时间",
+    "整队匹配",
+    "个人标记不传输",
+    "邮箱注册及单库唯一 ID",
+    "玩家不填服务地址，管理员托管单一正式服务"
+  ],
+  "blockers": [
+    "独立物理设备与干净系统",
+    "P-001"
+  ],
+  "critical_issues": [],
+  "latest_validation": [
+    "8 项单元测试含 1050 局，四档组队和验证码预算回归",
+    "HTTPS / WSS / 本地 TLS SMTP 与双人 UI",
+    "重建后检查安装包地址及归档",
+    "Docker Compose config 和 Caddy validate",
+    "8 人 80 步本地状态帧计量",
+    "预设配置解析与 PDF 手册复核"
+  ],
+  "known_limitations": [
+    "issue.md"
+  ],
+  "do_not_change": [
+    "main",
+    "md 原件",
+    "既有签名和用户数据",
+    "v1"
+  ],
+  "invariants": [
+    "只有服务器可裁决开格与计时",
+    "仅出局者主动透视可看隐藏雷位",
+    "每局仅一名胜者"
+  ],
+  "open_ai_problems": [
+    "P-001"
+  ],
+  "evidence_refs": [
+    "quality-gate.md",
+    "v1/artifacts/reports/SHA256.csv",
+    "v1/artifacts/reports/levels-long.log",
+    "v1/docs/public-validation.md",
+    "v1/artifacts/public/tls-3.log",
+    "v1/artifacts/public/rehearsal-2.log",
+    "v1/docs/aliyun.html",
+    "v1/artifacts/public/cost-105900/"
+  ],
+  "resume_from": "checkpoint.md",
+  "created_at": "2026-12-30T11:10:09.5948948+08:00",
+  "status": "VALID"
+}

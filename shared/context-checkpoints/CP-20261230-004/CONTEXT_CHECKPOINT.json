@@ -1,0 +1,89 @@
+{
+  "checkpoint_id": "CP-20261230-004",
+  "project_id": "boom_with_friend",
+  "repository": "https://github.com/loverlike1216/boom_with_friend.git",
+  "branch": "dev/v1",
+  "base_commit": "89b5b84bdb612637c1b413882d4647199d106d16",
+  "head_commit": "9a039f6ed881591bf4686f938211c4cccb55f4f2",
+  "product_commit": "9a039f6ed881591bf4686f938211c4cccb55f4f2",
+  "active_version": "v1",
+  "version_status": "ACTIVE",
+  "current_stage": "局域网版本待用户审核",
+  "checkpoint_reason": "先交付局域网验证，公网申请暂停",
+  "architecture_ref": "guide.md",
+  "completed": [
+    "Windows NSIS",
+    "Android 测试签名 APK",
+    "独立 Web 和服务",
+    "SteamPipe 内容及模板",
+    "锁文件重建",
+    "八人长测与安装后对局",
+    "公网安装包自动绑定地址",
+    "内置浏览器来源和移动网页经 TLS 中继联机",
+    "独立安装包构建演练",
+    "Steam 对局预告片",
+    "国内采购交互手册和打印版",
+    "单机发信预算与可选备案号展示",
+    "单桌带宽采样与部署预览",
+    "局域网扫码启动、同机双人、安装端粘贴邀请、Android 字形修正",
+    "独立签名复核和安装后三人对局"
+  ],
+  "next_actions": [
+    "等待用户审核反馈并处理局域网问题",
+    "用户确认审核通过之前暂停公网申请。后续事项另按授权推进。"
+  ],
+  "active_decisions": [
+    "2～8 人连续地图",
+    "四档仅区分时间",
+    "整队匹配",
+    "个人标记不传输",
+    "邮箱注册及单库唯一 ID",
+    "玩家不填服务地址，管理员托管单一正式服务",
+    "当前只做 LAN 审核，未批准公网申请"
+  ],
+  "blockers": [
+    "独立物理设备与干净系统",
+    "P-001"
+  ],
+  "critical_issues": [],
+  "latest_validation": [
+    "8 项测试含 1050 局，四档组队与私旗",
+    "八人会话 1804 秒共 150 局，132 次重连，意外断线 0",
+    "复验同机双人和局域网二维码、六人混合浏览器",
+    "Windows 安装版、Android 模拟器 APK 与 Chrome 同局结算",
+    "归档 6227 项哈希和两端安装包校验"
+  ],
+  "known_limitations": [
+    "issue.md"
+  ],
+  "do_not_change": [
+    "main",
+    "md 原件",
+    "既有签名和用户数据",
+    "v1"
+  ],
+  "invariants": [
+    "只有服务器可裁决开格与计时",
+    "仅出局者主动透视可看隐藏雷位",
+    "每局仅一名胜者"
+  ],
+  "open_ai_problems": [
+    "P-001"
+  ],
+  "evidence_refs": [
+    "quality-gate.md",
+    "v1/artifacts/reports/SHA256.csv",
+    "v1/artifacts/reports/levels-long.log",
+    "v1/docs/public-validation.md",
+    "v1/artifacts/public/tls-3.log",
+    "v1/artifacts/public/rehearsal-2.log",
+    "v1/docs/aliyun.html",
+    "v1/artifacts/public/cost-105900/",
+    "v1/docs/lan-validation.md",
+    "v1/artifacts/reports/lan-120404/",
+    "v1/artifacts/lan/BoomWithFriend-v1-LAN-9a039f6.files.csv"
+  ],
+  "resume_from": "checkpoint.md",
+  "created_at": "2026-12-30T15:17:39.5181178+08:00",
+  "status": "VALID"
+}

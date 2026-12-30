@@ -1,0 +1,15 @@
+# 放入已有 TLS server 内，保留 Host 和 WebSocket 升级头
+location /socket.io/ {
+  proxy_pass http://127.0.0.1:3210;
+  proxy_http_version 1.1;
+  proxy_set_header Host $http_host;
+  # 单层代理，后端仅监听回环。使用 TRUST_PROXY=1 时覆盖外部转发头。
+  proxy_set_header X-Forwarded-For $remote_addr;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection "upgrade";
+  proxy_read_timeout 90s;
+}
+location / {
+  proxy_set_header Host $http_host;
+  proxy_pass http://127.0.0.1:3210;
+}
