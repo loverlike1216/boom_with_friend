@@ -3,9 +3,9 @@
   "repository": "https://github.com/loverlike1216/boom_with_friend.git",
   "branch": "dev/v1",
   "active_version": "v1",
-  "stage": "公网接入本地验证",
+  "stage": "国内小规模接入准备",
   "gate": "ACCEPT WITH LIMITATIONS",
-  "product_commit": "04bee4ee1fb3318d658c7a461a015cba2875d372",
-  "checkpoint": "CP-20261230-002",
+  "product_commit": "68ff87722941048ab749edae5d498c356ed3ec15",
+  "checkpoint": "CP-20261230-003",
   "release": "LOCAL_ONLY"
 }
